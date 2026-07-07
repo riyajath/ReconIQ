@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}ReconIQ - Search{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero__content">
+        <h1 class="hero__heading">
+            Threat Intelligence<br>
+            <span class="hero__heading--gradient">Aggregator</span>
+        </h1>
+        <p class="hero__subtitle">
+            Enter an IP address, domain, email, or username.
+            We'll query multiple OSINT sources simultaneously and return a unified intelligence report.
+        </p>
+
+        <form action="/search" method="POST" class="search-form" id="search-form">
+            <div class="search-form__wrapper">
+                <div class="search-form__icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                </div>
+                <input
+                    type="text"
+                    name="indicator"
+                    id="indicator-input"
+                    class="search-form__input"
+                    placeholder="e.g. 8.8.8.8 &nbsp;|&nbsp; example.com &nbsp;|&nbsp; user@mail.com &nbsp;|&nbsp; johndoe"
+                    autocomplete="off"
+                    autofocus
+                    required
+                >
+                <button type="submit" class="search-form__btn" id="search-btn">
+                    Investigate
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="search-form__hint" id="indicator-hint"></div>
+        </form>
+
+        <div class="hero__badges">
+            <span class="badge badge--ip">IPv4 / IPv6</span>
+            <span class="badge badge--domain">Domain</span>
+            <span class="badge badge--email">Email</span>
+            <span class="badge badge--username">Username</span>
+        </div>
+    </div>
+
+    <div class="hero__sources">
+        <p class="hero__sources-label">Integrated Sources</p>
+        <div class="hero__sources-grid">
+            <div class="source-chip">VirusTotal</div>
+            <div class="source-chip">AbuseIPDB</div>
+            <div class="source-chip">Shodan</div>
+            <div class="source-chip">WHOIS</div>
+            <div class="source-chip">crt.sh</div>
+            <div class="source-chip">LeakCheck</div>
+            <div class="source-chip">Sherlock</div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Live indicator-type detection hint
+    const input = document.getElementById('indicator-input');
+    const hint  = document.getElementById('indicator-hint');
+
+    const IPV4 = /^((25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(25[0-5]|2[0-4]\d|[01]?\d\d?)$/;
+    const IPV6 = /^([0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}$/;
+    const DOMAIN = /^(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.[A-Za-z0-9-]{1,63})*\.[A-Za-z]{2,}$/;
+
+    function detectType(v) {
+        v = v.trim();
+        if (!v) return null;
+        if (IPV4.test(v) || IPV6.test(v)) return 'IP Address';
+        if (v.includes('@')) return 'Email';
+        if (DOMAIN.test(v)) return 'Domain';
+        return 'Username';
+    }
+
+    const typeColors = {
+        'IP Address': '#22d3ee',
+        'Email':      '#a78bfa',
+        'Domain':     '#34d399',
+        'Username':   '#fb923c',
+    };
+
+    input.addEventListener('input', () => {
+        const t = detectType(input.value);
+        if (t) {
+            hint.textContent = `Detected: ${t}`;
+            hint.style.color = typeColors[t];
+            hint.style.opacity = '1';
+        } else {
+            hint.style.opacity = '0';
+        }
+    });
+</script>
+{% endblock %}

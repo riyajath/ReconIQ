@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Search History | ReconIQ{% endblock %}
+
+{% block content %}
+<section class="history">
+    <div class="history__header">
+        <h1 class="history__title">Search History</h1>
+        <p class="history__subtitle">Your recent indicator lookups</p>
+    </div>
+
+    {% if searches %}
+    <div class="history__table-wrap">
+        <table class="history__table">
+            <thead>
+                <tr>
+                    <th>Indicator</th>
+                    <th>Type</th>
+                    <th>Searched At</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in searches %}
+                <tr class="history__row">
+                    <td class="history__indicator">
+                        <code>{{ s.indicator }}</code>
+                    </td>
+                    <td>
+                        <span class="results__type-badge results__type-badge--{{ s.indicator_type }}">{{ s.indicator_type | upper }}</span>
+                    </td>
+                    <td class="history__time">
+                        <script>
+                            document.currentScript.parentElement.textContent =
+                                new Date({{ s.searched_at }} * 1000).toLocaleString();
+                        </script>
+                    </td>
+                    <td>
+                        <a href="/results/{{ s.indicator }}" class="btn btn--sm btn--outline">Re-run</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state__icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+        </div>
+        <h2 class="empty-state__title">No Searches Yet</h2>
+        <p class="empty-state__text">Run your first investigation to see it appear here.</p>
+        <a href="/" class="btn btn--primary">Start Searching</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

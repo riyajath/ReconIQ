@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Results - {{ indicator }} | ReconIQ{% endblock %}
+
+{% block content %}
+<section class="results">
+    <!-- Header bar -->
+    <div class="results__header">
+        <div class="results__meta">
+            <h1 class="results__indicator">
+                <span class="results__indicator-value" id="indicator-value">{{ indicator }}</span>
+                <button class="btn-icon" id="copy-btn" title="Copy indicator" onclick="copyIndicator()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                </button>
+            </h1>
+            <span class="results__type-badge results__type-badge--{{ indicator_type }}">{{ indicator_type | upper }}</span>
+        </div>
+        <div class="results__actions">
+            <a href="/" class="btn btn--outline">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                New Search
+            </a>
+        </div>
+    </div>
+
+    <!-- Source result cards -->
+    {% if results %}
+    <div class="card-grid">
+        {% for r in results %}
+        <div class="card card--{{ r.status }}">
+            <div class="card__header">
+                <h2 class="card__source">{{ r.source | upper }}</h2>
+                <div class="card__badges">
+                    <span class="card__status card__status--{{ r.status }}">{{ r.status }}</span>
+                    {% if r.cached %}
+                    <span class="card__cache-badge">CACHED</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card__body">
+                {% if r.status == "error" %}
+                    <p class="card__error">{{ r.data.get("error", "Unknown error") }}</p>
+                {% elif r.status == "not_found" %}
+                    <p class="card__not-found">No data found for this indicator.</p>
+                {% else %}
+                    <dl class="card__data">
+                        {% for key, value in r.data.items() %}
+                        <div class="card__data-row">
+                            <dt class="card__data-key">{{ key }}</dt>
+                            <dd class="card__data-val">
+                                {% if value is iterable and value is not string %}
+                                    <ul class="card__list">
+                                        {% for item in value[:20] %}
+                                        <li>{{ item }}</li>
+                                        {% endfor %}
+                                        {% if value | length > 20 %}
+                                        <li class="card__list-more">… and {{ value | length - 20 }} more</li>
+                                        {% endif %}
+                                    </ul>
+                                {% else %}
+                                    {{ value }}
+                                {% endif %}
+                            </dd>
+                        </div>
+                        {% endfor %}
+                    </dl>
+                {% endif %}
+            </div>
+            <div class="card__footer">
+                <span class="card__timestamp">{{ r.fetched_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state__icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+        </div>
+        <h2 class="empty-state__title">No Sources Available</h2>
+        <p class="empty-state__text">No OSINT sources are configured for <strong>{{ indicator_type }}</strong> indicators yet. Sources are being added incrementally.</p>
+        <a href="/" class="btn btn--primary">Search Again</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function copyIndicator() {
+        const val = document.getElementById('indicator-value').textContent;
+        navigator.clipboard.writeText(val).then(() => {
+            const btn = document.getElementById('copy-btn');
+            btn.classList.add('btn-icon--success');
+            setTimeout(() => btn.classList.remove('btn-icon--success'), 1500);
+        });
+    }
+</script>
+{% endblock %}
